@@ -218,12 +218,8 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .empty{color:var(--mute);text-align:center;padding:16px}
 </style>
 <h2 id="h-todo">📝 To-Do List <small id="todoCount"></small></h2>
-<p class="rs">Langkah 2: tugas dari Jadwal Belajar hari ini muncul otomatis di sini. Centang jika sudah selesai.</p>
-<form class="add" id="addForm">
-  <input type="text" id="taskText" placeholder="Contoh: Kuis statistik" maxlength="80" required aria-label="Nama tugas">
-  <input type="date" id="taskDate" aria-label="Tenggat">
-  <button type="submit">Tambah</button>
-</form>
+<p class="rs">Langkah 2: tugas dari Jadwal Belajar hari ini muncul otomatis di sini. Pilih tanggal untuk melihat dan mencentang tugas hari lain lebih awal.</p>
+<div class="add"><input type="date" id="todoDate" aria-label="Pilih tanggal"><button type="button" class="ghost" id="todoToday">Hari ini</button><span class="rs" id="todoDay" style="margin:0;align-self:center"></span></div>
 <ul class="list" id="taskList"></ul>
 <p style="font-size:13px;color:var(--mute);margin:10px 0 0">⭐ Beri bintang pada tugas terpenting dan terdekat tenggatnya. Tugas berbintang otomatis naik ke atas.</p>
 </section>
@@ -463,7 +459,7 @@ async function enter(u){
   S=Object.assign(newData(),snap.exists()?JSON.parse(snap.data().json):{});
   recordDailyVisit();
   $('authErr').classList.remove('show');
-  ['addForm','schedForm','chatForm','liveForm'].forEach(f=>$(f).reset());
+  ['schedForm','chatForm','liveForm'].forEach(f=>$(f).reset());
   $('uName').textContent=user.name;$('uEmail').textContent=user.email;
   $('uAvatar').textContent=user.name[0].toUpperCase();
   $('authScreen').hidden=true;$('appShell').hidden=false;
@@ -720,27 +716,30 @@ function initPlannerUI(){
   function fmtDT(ts){if(!ts)return 'Sebelumnya';const d=new Date(ts),tm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');return dk(ts)===todayK()?'Hari ini '+tm:d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+tm}
 
   const taskSort=(a,b)=>(b.star-a.star)||((a.d||'9')>(b.d||'9')?1:(a.d||'9')<(b.d||'9')?-1:0)||(a.id-b.id);
-  function renderTasks(){
-    if(!S) return;
-    const list=S.tasks.filter(t=>!t.done).sort(taskSort);
-    $('taskList').innerHTML=list.length?list.map(t=>`<li class="task${t.done?' done':''}" data-id="${t.id}">
+  let tdDate=todayK();
+  const taskLi=t=>`<li class="task${t.done?' done':''}" data-id="${t.id}">
       <button class="chk" data-a="chk" aria-label="Tandai selesai: ${esc(t.t)}" aria-pressed="${t.done}">${t.done?'✓':''}</button>
       <span class="t">${esc(t.t)}</span>${t.d?`<span class="dl">${fmtDate(t.d)}</span>`:''}
       <button class="star${t.star?' on':''}" data-a="star" aria-label="Prioritas" aria-pressed="${t.star}">${t.star?'★':'☆'}</button>
-      <button class="del" data-a="del" aria-label="Hapus">×</button></li>`).join(''):`<li class="empty">${S.tasks.length?'Semua tugas beres! 🎉':'Belum ada tugas. Isi Jadwal Belajar dulu, tugas hari ini muncul otomatis di sini.'}</li>`;
-    const left=S.tasks.filter(t=>!t.done).length;
-    $('todoCount').textContent=left+' tersisa';
+      <button class="del" data-a="del" aria-label="Hapus">×</button></li>`;
+  function renderTasks(){
+    if(!S) return;
+    const today=todayK(),isToday=tdDate===today;
+    let list;
+    if(isToday)list=S.tasks.filter(t=>!t.done&&!(t.sd&&t.sd>today)).sort(taskSort);
+    else{
+      list=S.tasks.filter(t=>t.sd===tdDate).sort(taskSort);
+    }
+    const empty=isToday?(S.tasks.length?'Semua tugas beres! 🎉':'Belum ada tugas. Isi Jadwal Belajar dulu, tugas hari ini muncul otomatis di sini.'):'Tidak ada tugas di tanggal ini.';
+    $('taskList').innerHTML=(list.map(taskLi).join(''))||`<li class="empty">${empty}</li>`;
+    $('todoDate').value=tdDate;
+    $('todoDay').textContent=formatFullDateID(tdDate)+(isToday?' (hari ini)':'');
+    $('todoCount').textContent=isToday?list.length+' tersisa':list.length+' tugas';
     renderTarget();renderDone();renderFocusSel();renderSched();
   }
 
-  $('addForm').onsubmit=e=>{
-    e.preventDefault();
-    const t=$('taskText').value.trim();
-    if(!t)return;
-    S.tasks.push({id:++uid,t,d:$('taskDate').value,star:false,done:false});
-    $('taskText').value='';$('taskDate').value='';
-    saveAccountData();renderTasks();
-  };
+  $('todoDate').onchange=e=>{tdDate=e.target.value||todayK();syncSchedTasks();renderTasks()};
+  $('todoToday').onclick=()=>{tdDate=todayK();renderTasks()};
 
   function onTaskClick(e){
     const b=e.target.closest('button');if(!b)return;
@@ -823,16 +822,20 @@ function initPlannerUI(){
   /* Sambungan Jadwal -> To-Do: blok belajar hari ini otomatis jadi tugas */
   function syncSchedTasks(){
     if(!S) return false;
-    const t=todayK(),di=dIdx();let ch=false;
+    const t=todayK();let ch=false;
     if(S.sched.some(b=>b.t==='rest')){S.sched=S.sched.filter(b=>b.t!=='rest');ch=true}
     const alive=new Set(S.sched.map(b=>b.id)),before=S.tasks.length;
     S.tasks=S.tasks.filter(x=>!(x.sb&&!x.done&&!alive.has(x.sb)));
     if(S.tasks.length!==before)ch=true;
-    const old=S.skip||[],skip=old.filter(k=>k.slice(-10)===t);
+    const old=S.skip||[],skip=old.filter(k=>k.slice(-10)>=t);
     if(skip.length!==old.length){S.skip=skip;ch=true}
-    S.sched.filter(b=>b.d===di&&b.t==='study').forEach(b=>{
-      if(S.tasks.some(x=>x.sb===b.id&&x.sd===t)||skip.includes(b.id+'|'+t))return;
-      S.tasks.push({id:++uid,t:b.n,d:t,star:false,done:false,sb:b.id,sd:t});ch=true;
+    const dates=tdDate>t?[t,tdDate]:[t];
+    dates.forEach(dt=>{
+      const di=(new Date(dt+'T00:00:00').getDay()+6)%7;
+      S.sched.filter(b=>b.d===di&&b.t==='study').forEach(b=>{
+        if(S.tasks.some(x=>x.sb===b.id&&x.sd===dt)||skip.includes(b.id+'|'+dt))return;
+        S.tasks.push({id:++uid,t:b.n,d:dt,star:false,done:false,sb:b.id,sd:dt});ch=true;
+      });
     });
     if(ch)saveAccountData();
     return ch;
@@ -878,7 +881,7 @@ function initPlannerUI(){
     if(!sys||!document.hidden)toast(title,body);
   }
   function summary(){
-    const pend=S.tasks.filter(t=>!t.done),dn=S.tasks.filter(t=>t.done&&t.doneAt&&dk(t.doneAt)===todayK());
+    const pend=S.tasks.filter(t=>!t.done&&!(t.sd&&t.sd>todayK())),dn=S.tasks.filter(t=>t.done&&t.doneAt&&dk(t.doneAt)===todayK());
     let b=pend.length?'Tersisa '+pend.length+' tugas: '+pend.slice(0,3).map(t=>t.t).join(', ')+(pend.length>3?', dll':'')+'.':'Semua tugas beres 🎉.';
     if(dn.length)b+=' Sudah dikerjakan hari ini: '+dn.map(t=>t.t).join(', ')+'.';
     const st=S.streak;if(st.last!==todayK()&&st.count>0)b+=' Selesaikan 1 tugas agar 🔥 '+st.count+' hari tidak padam.';
@@ -899,7 +902,7 @@ function initPlannerUI(){
   $('remTime').onchange=e=>{S.rem.time=e.target.value||'19:00';S.rem.last='';saveAccountData()};
   function checkTick(){
     if(!S) return;
-    if(S.day!==new Date().toDateString()){S.day=new Date().toDateString();S.sessions=0;S.doneToday=0;syncSchedTasks();saveAccountData();renderTasks();renderSched();renderStreak();drawP()}
+    if(S.day!==new Date().toDateString()){S.day=new Date().toDateString();S.sessions=0;S.doneToday=0;tdDate=todayK();syncSchedTasks();saveAccountData();renderTasks();renderSched();renderStreak();drawP()}
     if(S.rem.on){const n=new Date(),cur=n.getHours()*60+n.getMinutes(),p=S.rem.time.split(':').map(Number),tg=p[0]*60+p[1];
       if(cur>=tg&&cur-tg<30&&S.rem.last!==todayK()){S.rem.last=todayK();saveAccountData();notify('🔔 Waktunya belajar! 📚',summary(),'bell')}}
   }
@@ -925,7 +928,7 @@ function initPlannerUI(){
     if(!S)return;
     if(focusId!==null&&!pendById(focusId)){focusId=null;focusManual=false}
     if(focusId===null&&!focusManual)focusId=pickCurrent();
-    const pend=S.tasks.filter(t=>!t.done).sort(taskSort);
+    const pend=S.tasks.filter(t=>!t.done&&!(t.sd&&t.sd>todayK())).sort(taskSort);
     $('focusTask').innerHTML='<option value="">Tanpa tugas tertentu</option>'+pend.map(t=>`<option value="${t.id}"${t.id===focusId?' selected':''}>${esc(t.t)}</option>`).join('');
     const ft=pendById(focusId);
     $('focusHint').textContent=ft?'Centang tugas ini sebelum waktu habis, timer langsung pindah ke istirahat.':'Pilih tugas agar timer nyambung dengan To-Do List.';
@@ -1047,6 +1050,7 @@ function initPlannerUI(){
     setChecks([selDay]);
     fixStreak();
     syncSchedTasks();
+    tdDate=todayK();
     renderTasks();
     renderSched();
     renderChat();
