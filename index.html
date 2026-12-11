@@ -191,13 +191,9 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
   <button type="button" id="vWeek" aria-pressed="false">1 Minggu</button>
 </div>
 <div class="dtabs" id="dayTabs"></div>
-<div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Belajar</span><span><i class="dot" style="background:var(--green)"></i>Istirahat</span></div>
 <div id="schedList"></div>
 <form class="sadd" id="schedForm" novalidate>
   <div class="r1">
-    <input type="time" id="sStart" value="08:00" required aria-label="Mulai">
-    <input type="time" id="sEnd" value="09:00" required aria-label="Selesai">
-    <select id="sType" aria-label="Jenis"><option value="study">Belajar</option><option value="rest">Istirahat</option></select>
     <input type="text" id="sName" placeholder="Kegiatan" maxlength="50" required aria-label="Kegiatan">
   </div>
   <div class="dchk" id="dChk" role="group" aria-label="Pilih hari"></div>
@@ -723,13 +719,13 @@ function initPlannerUI(){
   function fmtDate(d){try{return new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})}catch(e){return d}}
   function fmtDT(ts){if(!ts)return 'Sebelumnya';const d=new Date(ts),tm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');return dk(ts)===todayK()?'Hari ini '+tm:d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+tm}
 
-  const taskSort=(a,b)=>(b.star-a.star)||((a.d||'9')>(b.d||'9')?1:(a.d||'9')<(b.d||'9')?-1:0)||(a.s||'').localeCompare(b.s||'');
+  const taskSort=(a,b)=>(b.star-a.star)||((a.d||'9')>(b.d||'9')?1:(a.d||'9')<(b.d||'9')?-1:0)||(a.id-b.id);
   function renderTasks(){
     if(!S) return;
     const list=S.tasks.filter(t=>!t.done).sort(taskSort);
     $('taskList').innerHTML=list.length?list.map(t=>`<li class="task${t.done?' done':''}" data-id="${t.id}">
       <button class="chk" data-a="chk" aria-label="Tandai selesai: ${esc(t.t)}" aria-pressed="${t.done}">${t.done?'✓':''}</button>
-      <span class="t">${esc(t.t)}</span>${t.s?`<span class="dl">⏰ ${t.s}–${t.e}</span>`:''}${t.d?`<span class="dl">${fmtDate(t.d)}</span>`:''}
+      <span class="t">${esc(t.t)}</span>${t.d?`<span class="dl">${fmtDate(t.d)}</span>`:''}
       <button class="star${t.star?' on':''}" data-a="star" aria-label="Prioritas" aria-pressed="${t.star}">${t.star?'★':'☆'}</button>
       <button class="del" data-a="del" aria-label="Hapus">×</button></li>`).join(''):`<li class="empty">${S.tasks.length?'Semua tugas beres! 🎉':'Belum ada tugas. Isi Jadwal Belajar dulu, tugas hari ini muncul otomatis di sini.'}</li>`;
     const left=S.tasks.filter(t=>!t.done).length;
@@ -782,10 +778,11 @@ function initPlannerUI(){
   let sv='day', selDay=dIdx();
   const toMin=t=>{const p=t.split(':');return +p[0]*60+ +p[1]};
   const fmtH=m=>m>=60?Math.floor(m/60)+' jam'+(m%60?' '+m%60+' mnt':''):m+' mnt';
-  const blocksOf=d=>S.sched.filter(b=>b.d===d).sort((a,b)=>a.s>b.s?1:a.s<b.s?-1:0);
+  const blocksOf=d=>S.sched.filter(b=>b.d===d).sort((a,b)=>a.id-b.id);
   const studyMin=d=>blocksOf(d).filter(b=>b.t==='study').reduce((a,b)=>a+Math.max(0,toMin(b.e)-toMin(b.s)),0);
+  const studyCnt=d=>blocksOf(d).filter(b=>b.t==='study').length;
   const schedDone=b=>b.t==='study'&&b.d===dIdx()&&S.tasks.some(t=>t.sb===b.id&&t.sd===todayK()&&t.done);
-  const blkHTML=(b,sm)=>`<div class="blk ${b.t}${sm?' sm':''}" data-id="${b.id}"><span class="tm">${b.s}–${b.e}</span><span class="nm">${schedDone(b)?'✅ ':''}${esc(b.n)}</span><button type="button" class="del" aria-label="Hapus jadwal ${esc(b.n)}">×</button></div>`;
+  const blkHTML=(b,sm)=>`<div class="blk ${b.t}${sm?' sm':''}" data-id="${b.id}"><span class="nm">${schedDone(b)?'✅ ':''}${esc(b.n)}</span><button type="button" class="del" aria-label="Hapus jadwal ${esc(b.n)}">×</button></div>`;
   function setChecks(arr){document.querySelectorAll('#dChk input').forEach(i=>i.checked=arr.includes(+i.value))}
   $('dChk').innerHTML=DN.map((n,i)=>`<label><input type="checkbox" value="${i}">${n}</label>`).join('')+'<button type="button" class="ghost q" data-q="wd">Sen–Jum</button><button type="button" class="ghost q" data-q="all">Setiap hari</button>';
   $('dChk').onclick=e=>{const q=e.target.dataset&&e.target.dataset.q;if(q==='wd')setChecks([0,1,2,3,4]);if(q==='all')setChecks([0,1,2,3,4,5,6])};
@@ -799,9 +796,9 @@ function initPlannerUI(){
     $('dayTabs').innerHTML=DN.map((n,i)=>`<button type="button" class="dt${i===selDay?' on':''}${i===dIdx()?' td':''}" data-d="${i}">${n}</button>`).join('');
     if(sv==='day'){
       const l=blocksOf(selDay);
-      $('schedList').innerHTML=`<h3 class="dh">${DF[selDay]}${selDay===dIdx()?' (hari ini)':''} · belajar ${fmtH(studyMin(selDay))}</h3>`+(l.map(b=>blkHTML(b)).join('')||'<div class="none">Belum ada jadwal di hari ini.</div>');
+      $('schedList').innerHTML=`<h3 class="dh">${DF[selDay]}${selDay===dIdx()?' (hari ini)':''} · ${studyCnt(selDay)} kegiatan belajar</h3>`+(l.map(b=>blkHTML(b)).join('')||'<div class="none">Belum ada jadwal di hari ini.</div>');
     } else {
-      $('schedList').innerHTML='<div class="wk"><div class="wkg">'+DN.map((n,i)=>`<div class="col${i===dIdx()?' td':''}"><div class="ch" data-d="${i}" title="Lihat ${DF[i]}">${n}<small>${studyMin(i)?fmtH(studyMin(i)):'–'}</small></div>${blocksOf(i).map(b=>blkHTML(b,true)).join('')||'<div class="none">–</div>'}</div>`).join('')+'</div></div>';
+      $('schedList').innerHTML='<div class="wk"><div class="wkg">'+DN.map((n,i)=>`<div class="col${i===dIdx()?' td':''}"><div class="ch" data-d="${i}" title="Lihat ${DF[i]}">${n}<small>${studyCnt(i)?studyCnt(i)+' kegiatan':'–'}</small></div>${blocksOf(i).map(b=>blkHTML(b,true)).join('')||'<div class="none">–</div>'}</div>`).join('')+'</div></div>';
     }
   }
   function setView(v){sv=v;S.schedView=v;saveAccountData();renderSched()}
@@ -813,12 +810,11 @@ function initPlannerUI(){
     const ch=e.target.closest('.ch');if(ch){selDay=+ch.dataset.d;setChecks([selDay]);setView('day')}
   };
   $('schedForm').onsubmit=e=>{
-    e.preventDefault();const st=$('sStart').value,en=$('sEnd').value,nm=$('sName').value.trim(),err=$('sErr');
+    e.preventDefault();const nm=$('sName').value.trim(),err=$('sErr');
     const days=[...document.querySelectorAll('#dChk input:checked')].map(i=>+i.value);
     if(!nm){err.textContent='Isi nama kegiatan.';return}
-    if(!st||!en||en<=st){err.textContent='Jam selesai harus setelah jam mulai.';return}
     if(!days.length){err.textContent='Pilih minimal satu hari.';return}
-    err.textContent='';days.forEach(d=>S.sched.push({id:++uid,d,s:st,e:en,t:$('sType').value,n:nm}));
+    err.textContent='';days.forEach(d=>S.sched.push({id:++uid,d,t:'study',n:nm}));
     $('sName').value='';syncSchedTasks();saveAccountData();renderSched();renderTasks();
     if(sv==='day'&&!days.includes(selDay))toast('Jadwal ditambahkan','Tersimpan di '+days.map(d=>DF[d]).join(', ')+'.');
   };
@@ -828,6 +824,7 @@ function initPlannerUI(){
   function syncSchedTasks(){
     if(!S) return false;
     const t=todayK(),di=dIdx();let ch=false;
+    if(S.sched.some(b=>b.t==='rest')){S.sched=S.sched.filter(b=>b.t!=='rest');ch=true}
     const alive=new Set(S.sched.map(b=>b.id)),before=S.tasks.length;
     S.tasks=S.tasks.filter(x=>!(x.sb&&!x.done&&!alive.has(x.sb)));
     if(S.tasks.length!==before)ch=true;
@@ -835,7 +832,7 @@ function initPlannerUI(){
     if(skip.length!==old.length){S.skip=skip;ch=true}
     S.sched.filter(b=>b.d===di&&b.t==='study').forEach(b=>{
       if(S.tasks.some(x=>x.sb===b.id&&x.sd===t)||skip.includes(b.id+'|'+t))return;
-      S.tasks.push({id:++uid,t:b.n,d:t,star:false,done:false,sb:b.id,sd:t,s:b.s,e:b.e});ch=true;
+      S.tasks.push({id:++uid,t:b.n,d:t,star:false,done:false,sb:b.id,sd:t});ch=true;
     });
     if(ch)saveAccountData();
     return ch;
@@ -920,9 +917,8 @@ function initPlannerUI(){
   const isFlowWork=()=>tech==='flow'&&mode==='focus';
   const pendById=id=>S&&id!==null?S.tasks.find(x=>x.id===id&&!x.done):null;
   function pickCurrent(){
-    const t=todayK(),n=new Date(),cur=n.getHours()*60+n.getMinutes();
-    const c=S.tasks.filter(x=>!x.done&&x.sb&&x.sd===t).sort((a,b)=>a.s.localeCompare(b.s));
-    const f=c.find(x=>toMin(x.s)<=cur&&cur<toMin(x.e))||c.find(x=>toMin(x.s)>cur)||c[0];
+    const t=todayK();
+    const f=S.tasks.filter(x=>!x.done&&x.sb&&x.sd===t).sort((a,b)=>a.id-b.id)[0];
     return f?f.id:null;
   }
   function renderFocusSel(){
@@ -930,9 +926,9 @@ function initPlannerUI(){
     if(focusId!==null&&!pendById(focusId)){focusId=null;focusManual=false}
     if(focusId===null&&!focusManual)focusId=pickCurrent();
     const pend=S.tasks.filter(t=>!t.done).sort(taskSort);
-    $('focusTask').innerHTML='<option value="">Tanpa tugas tertentu</option>'+pend.map(t=>`<option value="${t.id}"${t.id===focusId?' selected':''}>${t.s?esc(t.s)+' · ':''}${esc(t.t)}</option>`).join('');
+    $('focusTask').innerHTML='<option value="">Tanpa tugas tertentu</option>'+pend.map(t=>`<option value="${t.id}"${t.id===focusId?' selected':''}>${esc(t.t)}</option>`).join('');
     const ft=pendById(focusId);
-    $('focusHint').textContent=ft?(ft.s?'Jadwal '+ft.s+'–'+ft.e+'. ':'')+'Centang tugas ini sebelum waktu habis, timer langsung pindah ke istirahat.':'Pilih tugas agar timer nyambung dengan To-Do List.';
+    $('focusHint').textContent=ft?'Centang tugas ini sebelum waktu habis, timer langsung pindah ke istirahat.':'Pilih tugas agar timer nyambung dengan To-Do List.';
   }
   /* Tugas selesai lebih cepat -> timer langsung istirahat */
   function taskFinished(t){
