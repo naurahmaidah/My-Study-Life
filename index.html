@@ -32,8 +32,8 @@ main{max-width:1100px;margin:0 auto;padding:12px 20px 60px;display:grid;grid-tem
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .card h2{margin:0 0 12px;font-size:18px;display:flex;align-items:center;gap:8px}
 .card h2 small{font-weight:500;color:var(--mute);font-size:13px;margin-left:auto}
-.c-todo{grid-column:span 7}.c-pomo{grid-column:span 5}.c-sched{grid-column:span 12}.c-target{grid-column:span 5}.c-friend{grid-column:span 12}.c-streak{grid-column:span 12}.c-done{grid-column:span 7}.c-rem{grid-column:span 12}
-@media(max-width:860px){.c-todo,.c-pomo,.c-sched,.c-target,.c-friend,.c-streak,.c-done,.c-rem{grid-column:span 12}}
+.c-todo{grid-column:span 7}.c-pomo{grid-column:span 5}.c-sched{grid-column:span 12}.c-target{grid-column:span 5}.c-friend{grid-column:span 6}.c-live{grid-column:span 6}.c-streak{grid-column:span 12}.c-done{grid-column:span 7}.c-rem{grid-column:span 12}
+@media(max-width:860px){.c-todo,.c-pomo,.c-sched,.c-target,.c-friend,.c-live,.c-streak,.c-done,.c-rem{grid-column:span 12}}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:var(--blue);color:#fff;transition:opacity .15s,transform .1s}
 button:active{transform:scale(.98)}
 button.ghost{background:var(--blue-s);color:var(--blue)}
@@ -98,7 +98,7 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
     </div>
     <div id="authErr" class="auth-err" role="alert"></div>
     <button type="button" id="btnGoogle" class="btn-google">Masuk dengan Google</button>
-    <p class="auth-note">Nama, email, dan jam masukmu dicatat dan bisa dilihat pengelola aplikasi.</p>
+    <p class="auth-note">Nama, email, dan jam masukmu dicatat dan bisa dilihat pengelola aplikasi. Di Live Chat, pengguna lain hanya melihat 3 huruf depan namamu.</p>
   </div>
 </div>
 
@@ -145,90 +145,6 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 <div class="sinfo"><b id="sTitle"></b><span id="sSub"></span></div>
 <div class="week" id="week"></div>
 </section>
-
-<section class="card c-todo" aria-labelledby="h-todo">
-<style>
-.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.add input[type=text]{flex:1 1 180px}
-ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.task{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
-.task.done .t{text-decoration:line-through;color:var(--mute)}
-.task .t{flex:1;min-width:0;overflow-wrap:anywhere}
-.task .dl{font-size:12px;color:var(--mute);white-space:nowrap}
-.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;padding:0;display:grid;place-items:center;flex:none;font-size:16px}
-.task.done .chk{background:var(--green);border-color:var(--green)}
-.star{background:none;color:var(--mute);padding:4px;font-size:22px;line-height:1;border-radius:8px}
-.star.on{color:var(--star)}
-.del{background:none;color:var(--mute);padding:4px 8px;font-size:18px}
-.empty{color:var(--mute);text-align:center;padding:16px}
-</style>
-<h2 id="h-todo">📝 To-Do List <small id="todoCount"></small></h2>
-<form class="add" id="addForm">
-  <input type="text" id="taskText" placeholder="Contoh: Kuis statistik" maxlength="80" required aria-label="Nama tugas">
-  <input type="date" id="taskDate" aria-label="Tenggat">
-  <button type="submit">Tambah</button>
-</form>
-<ul class="list" id="taskList"></ul>
-<p style="font-size:13px;color:var(--mute);margin:10px 0 0">⭐ Beri bintang pada tugas terpenting dan terdekat tenggatnya. Tugas berbintang otomatis naik ke atas.</p>
-</section>
-
-<section class="card c-pomo" aria-labelledby="h-pomo">
-<style>
-.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:14px;margin-bottom:8px}
-.tabs button{flex:1;background:transparent;color:var(--mute)}
-.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
-.ring{position:relative;width:210px;height:210px;margin:6px auto 12px}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:12}
-.ring .bg{stroke:var(--line)}
-.ring .fg{stroke:var(--blue);stroke-linecap:round;transition:stroke-dashoffset .4s linear,stroke .3s}
-.ring.rest .fg{stroke:var(--green)}
-.ring .time{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring .time b{font-size:44px;font-variant-numeric:tabular-nums;line-height:1}
-.ring .time span{color:var(--mute);font-size:14px;margin-top:4px;max-width:150px}
-.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-button:disabled{opacity:.4;cursor:default}
-.set{display:flex;gap:10px;justify-content:center;margin-top:12px;font-size:13px;color:var(--mute);flex-wrap:wrap}
-.set label{display:flex;align-items:center;gap:6px}
-.set input{width:64px;padding:6px 8px}
-.set[hidden],.ft[hidden]{display:none}
-.ft{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
-.ft caption{text-align:left;color:var(--mute);padding-bottom:4px}
-.ft td{padding:6px 10px;border-bottom:1px solid var(--line)}
-.ft td:last-child{text-align:right;font-weight:700}
-.ft tr.hl td{background:var(--green-s)}
-.sessions{text-align:center;margin-top:10px;color:var(--mute);font-size:14px}
-</style>
-<h2 id="h-pomo">⏱️ Timer Fokus <small id="techNote"></small></h2>
-<div class="tabs" role="group" aria-label="Pilih teknik">
-  <button type="button" id="tPomo" aria-selected="true">🍅 Pomodoro</button>
-  <button type="button" id="tFlow" aria-selected="false">🌊 Flowtime</button>
-</div>
-<div class="ring" id="ring">
-  <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="fg" cx="50" cy="50" r="44"/></svg>
-  <div class="time"><b id="clock" role="timer">25:00</b><span id="phase">Siap fokus</span></div>
-</div>
-<div class="row">
-  <button id="pStart">Mulai</button>
-  <button class="ghost" id="pReset">Reset</button>
-  <button class="ghost" id="pSkip">Lewati</button>
-  <button type="button" class="ghost" id="pTestBuzz" title="Coba bunyi waktu habis">🔊 Tes "Tettt"</button>
-</div>
-<div class="set" id="pomoSet">
-  <label>Fokus <input type="number" id="fMin" min="1" max="90" value="25"> mnt</label>
-  <label>Istirahat <input type="number" id="rMin" min="1" max="30" value="5"> mnt</label>
-</div>
-<table class="ft" id="flowTbl" hidden>
-  <caption>Flowtime: kerja selama kamu masih fokus, lalu istirahat otomatis sesuai lama kerja.</caption>
-  <tr><td>Kerja ≤ 25 menit</td><td>istirahat 5 mnt</td></tr>
-  <tr><td>Kerja 25–50 menit</td><td>istirahat 8 mnt</td></tr>
-  <tr><td>Kerja 50–90 menit</td><td>istirahat 10 mnt</td></tr>
-  <tr><td>Kerja &gt; 90 menit</td><td>istirahat 15 mnt</td></tr>
-</table>
-<div class="sessions" id="sessions">Sesi fokus selesai hari ini: 0</div>
-<p style="font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0">📵 Taruh HP jauh-jauh selama sesi fokus.</p>
-</section>
-
 <section class="card c-sched" aria-labelledby="h-sched">
 <style>
 .vtabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:14px;margin-bottom:10px;max-width:320px}
@@ -269,6 +185,7 @@ button:disabled{opacity:.4;cursor:default}
 .serr{color:var(--red);font-size:13px;min-height:18px}
 </style>
 <h2 id="h-sched">📅 Jadwal Belajar <small id="today"></small></h2>
+<p class="rs">Langkah 1: isi jadwal belajar per hari atau per minggu. Jadwal hari ini otomatis masuk ke To-Do List dan Timer.</p>
 <div class="vtabs" role="group" aria-label="Tampilan jadwal">
   <button type="button" id="vDay" aria-pressed="true">1 Hari</button>
   <button type="button" id="vWeek" aria-pressed="false">1 Minggu</button>
@@ -288,7 +205,90 @@ button:disabled{opacity:.4;cursor:default}
   <div><button type="submit">Tambah ke jadwal</button></div>
 </form>
 </section>
-
+<section class="card c-todo" aria-labelledby="h-todo">
+<style>
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.add input[type=text]{flex:1 1 180px}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.task.done .t{text-decoration:line-through;color:var(--mute)}
+.task .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.task .dl{font-size:12px;color:var(--mute);white-space:nowrap}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;padding:0;display:grid;place-items:center;flex:none;font-size:16px}
+.task.done .chk{background:var(--green);border-color:var(--green)}
+.star{background:none;color:var(--mute);padding:4px;font-size:22px;line-height:1;border-radius:8px}
+.star.on{color:var(--star)}
+.del{background:none;color:var(--mute);padding:4px 8px;font-size:18px}
+.empty{color:var(--mute);text-align:center;padding:16px}
+</style>
+<h2 id="h-todo">📝 To-Do List <small id="todoCount"></small></h2>
+<p class="rs">Langkah 2: tugas dari Jadwal Belajar hari ini muncul otomatis di sini. Centang jika sudah selesai.</p>
+<form class="add" id="addForm">
+  <input type="text" id="taskText" placeholder="Contoh: Kuis statistik" maxlength="80" required aria-label="Nama tugas">
+  <input type="date" id="taskDate" aria-label="Tenggat">
+  <button type="submit">Tambah</button>
+</form>
+<ul class="list" id="taskList"></ul>
+<p style="font-size:13px;color:var(--mute);margin:10px 0 0">⭐ Beri bintang pada tugas terpenting dan terdekat tenggatnya. Tugas berbintang otomatis naik ke atas.</p>
+</section>
+<section class="card c-pomo" aria-labelledby="h-pomo">
+<style>
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:14px;margin-bottom:8px}
+.tabs button{flex:1;background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.ring{position:relative;width:210px;height:210px;margin:6px auto 12px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--blue);stroke-linecap:round;transition:stroke-dashoffset .4s linear,stroke .3s}
+.ring.rest .fg{stroke:var(--green)}
+.ring .time{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .time b{font-size:44px;font-variant-numeric:tabular-nums;line-height:1}
+.ring .time span{color:var(--mute);font-size:14px;margin-top:4px;max-width:150px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button:disabled{opacity:.4;cursor:default}
+.set{display:flex;gap:10px;justify-content:center;margin-top:12px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.set label{display:flex;align-items:center;gap:6px}
+.set input{width:64px;padding:6px 8px}
+.set[hidden],.ft[hidden]{display:none}
+.ft{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.ft caption{text-align:left;color:var(--mute);padding-bottom:4px}
+.ft td{padding:6px 10px;border-bottom:1px solid var(--line)}
+.ft td:last-child{text-align:right;font-weight:700}
+.ft tr.hl td{background:var(--green-s)}
+.sessions{text-align:center;margin-top:10px;color:var(--mute);font-size:14px}
+.focus-pick{display:grid;gap:4px;margin-bottom:10px}.focus-pick label{font-size:13px;font-weight:600}.focus-pick select{width:100%}.focus-pick .rs{margin:0;font-size:12px}
+</style>
+<h2 id="h-pomo">⏱️ Timer Fokus <small id="techNote"></small></h2>
+<div class="focus-pick"><label for="focusTask">Langkah 3: tugas yang dikerjakan</label><select id="focusTask"></select><p class="rs" id="focusHint"></p></div>
+<div class="tabs" role="group" aria-label="Pilih teknik">
+  <button type="button" id="tPomo" aria-selected="true">🍅 Pomodoro</button>
+  <button type="button" id="tFlow" aria-selected="false">🌊 Flowtime</button>
+</div>
+<div class="ring" id="ring">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="fg" cx="50" cy="50" r="44"/></svg>
+  <div class="time"><b id="clock" role="timer">25:00</b><span id="phase">Siap fokus</span></div>
+</div>
+<div class="row">
+  <button id="pStart">Mulai</button>
+  <button class="ghost" id="pReset">Reset</button>
+  <button class="ghost" id="pSkip">Lewati</button>
+  <button type="button" class="ghost" id="pTestBuzz" title="Coba bunyi waktu habis">🔊 Tes "Tettt"</button>
+</div>
+<div class="set" id="pomoSet">
+  <label>Fokus <input type="number" id="fMin" min="1" max="90" value="25"> mnt</label>
+  <label>Istirahat <input type="number" id="rMin" min="1" max="30" value="5"> mnt</label>
+</div>
+<table class="ft" id="flowTbl" hidden>
+  <caption>Flowtime: kerja selama kamu masih fokus, lalu istirahat otomatis sesuai lama kerja.</caption>
+  <tr><td>Kerja ≤ 25 menit</td><td>istirahat 5 mnt</td></tr>
+  <tr><td>Kerja 25–50 menit</td><td>istirahat 8 mnt</td></tr>
+  <tr><td>Kerja 50–90 menit</td><td>istirahat 10 mnt</td></tr>
+  <tr><td>Kerja &gt; 90 menit</td><td>istirahat 15 mnt</td></tr>
+</table>
+<div class="sessions" id="sessions">Sesi fokus selesai hari ini: 0</div>
+<p style="font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0">📵 Taruh HP jauh-jauh selama sesi fokus.</p>
+</section>
 <section class="card c-target" aria-labelledby="h-target">
 <style>
 .big{display:flex;align-items:baseline;gap:6px;margin:4px 0 10px}
@@ -306,13 +306,11 @@ button:disabled{opacity:.4;cursor:default}
 <div class="msg" id="tmsg"></div>
 <div class="tgt"><label for="goalIn">Target tugas hari ini:</label><input type="number" id="goalIn" min="1" max="20" value="2"></div>
 </section>
-
 <section class="card c-done" aria-labelledby="h-done">
 <h2 id="h-done">✅ Sudah Dikerjakan <small id="doneCount"></small></h2>
 <ul class="list" id="doneList"></ul>
 <p style="font-size:13px;color:var(--mute);margin:10px 0 0">Ketuk tanda centang untuk mengembalikan tugas ke To-Do List. Daftar ini ikut tampil di notifikasi pengingat.</p>
 </section>
-
 <section class="card c-rem" aria-labelledby="h-rem">
 <style>
 .rs{margin:0 0 10px;font-size:14px;color:var(--mute)}
@@ -330,7 +328,6 @@ button:disabled{opacity:.4;cursor:default}
 <label class="sw"><input type="checkbox" id="remOn"> Ingatkan setiap hari pukul <input type="time" id="remTime" value="19:00"></label>
 <p style="font-size:13px;color:var(--mute);margin:12px 0 0">Isi pengingat: tugas yang tersisa, tugas yang sudah dikerjakan hari ini, dan peringatan jika apimu hampir padam. Notifikasi juga muncul saat sesi fokus atau istirahat selesai. Pengingat berjalan selama halaman ini masih terbuka di browser HP (boleh di latar belakang). Jika notifikasi sistem diblokir, pengingat tampil sebagai banner di halaman.</p>
 </section>
-
 <section class="card c-friend" aria-labelledby="h-friend">
 <style>
 .chat{display:grid;gap:8px;max-height:240px;overflow:auto;padding:4px;margin-bottom:10px}
@@ -347,10 +344,26 @@ button:disabled{opacity:.4;cursor:default}
 <div class="chat" id="chat" aria-live="polite"></div>
 <div class="quick" id="quick"></div>
 <form class="fadd" id="chatForm">
-  <input type="text" id="chatIn" placeholder="Balas Dito, mis. Sudah setengah jalan, Dit!" maxlength="140" aria-label="Pesan">
+  <input type="text" id="chatIn" placeholder="Balas Admin, mis. Sudah setengah jalan!" maxlength="140" aria-label="Pesan">
   <button type="submit">Kirim</button>
 </form>
 <p style="font-size:12px;color:var(--mute);margin:8px 0 0">Pesan penyemangat tersimpan secara pribadi di dalam akun Anda.</p>
+</section>
+<section class="card c-live" aria-labelledby="h-live">
+<style>
+.lc-owner{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-bottom:8px}
+#liveBox{min-height:120px;max-height:300px}
+.bub small em{font-style:normal;margin-left:6px;opacity:.8}
+.lc-del{background:none;color:var(--mute);padding:0 4px;font-size:13px;margin-left:6px;vertical-align:middle}
+</style>
+<h2 id="h-live">🌐 Live Chat <small>semua pengguna</small></h2>
+<div class="lc-owner" id="liveOwner" hidden><span>👑 Mode owner: nama lengkap terlihat dan kamu bisa menghapus pesan.</span><button type="button" id="liveClear" class="btn-danger btn-sm">Hapus semua</button></div>
+<div class="chat" id="liveBox" aria-live="polite"></div>
+<form class="fadd" id="liveForm">
+  <input type="text" id="liveIn" placeholder="Tulis pesan untuk semua pengguna..." maxlength="140" autocomplete="off" aria-label="Pesan live chat">
+  <button type="submit">Kirim</button>
+</form>
+<p style="font-size:12px;color:var(--mute);margin:8px 0 0">Pesan terlihat oleh semua pengguna. Nama disamarkan (3 huruf depan). Kata kasar otomatis diganti tanda bintang.</p>
 </section>
 </main>
 </div>
@@ -401,7 +414,7 @@ button:disabled{opacity:.4;cursor:default}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, getDocs, query, limit, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, getDocs, query, limit, increment, orderBy, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 /* ===== TEMPEL KONFIGURASI FIREBASE KAMU DI SINI ===== */
 const firebaseConfig = {
@@ -454,7 +467,7 @@ async function enter(u){
   S=Object.assign(newData(),snap.exists()?JSON.parse(snap.data().json):{});
   recordDailyVisit();
   $('authErr').classList.remove('show');
-  ['addForm','schedForm','chatForm'].forEach(f=>$(f).reset());
+  ['addForm','schedForm','chatForm','liveForm'].forEach(f=>$(f).reset());
   $('uName').textContent=user.name;$('uEmail').textContent=user.email;
   $('uAvatar').textContent=user.name[0].toUpperCase();
   $('authScreen').hidden=true;$('appShell').hidden=false;
@@ -463,10 +476,11 @@ async function enter(u){
     if(!S||!d.exists()||d.metadata.hasPendingWrites||d.data().json===JSON.stringify(S))return;
     Object.assign(S,JSON.parse(d.data().json));rerender();
   });
-  getDocs(query(collection(db,'visits'),limit(1))).then(()=>{isAdmin=true;$('btnStats').hidden=false}).catch(()=>{});
+  startLive();
+  getDocs(query(collection(db,'visits'),limit(1))).then(()=>{isAdmin=true;$('btnStats').hidden=false;startPrivate();renderLive()}).catch(()=>{});
 }
 function leave(){
-  if(unsub)unsub();unsub=null;timerStopFn();S=null;currentUser=null;isAdmin=false;usage={};
+  if(unsub)unsub();unsub=null;timerStopFn();stopLive();S=null;currentUser=null;isAdmin=false;usage={};
   document.title='My Study Life';$('btnStats').hidden=true;$('statsModal').hidden=true;$('usageDateList').innerHTML='';
   $('appShell').hidden=true;$('authScreen').hidden=false;
 }
@@ -524,6 +538,76 @@ $('closeStats').onclick=()=>{$('statsModal').hidden=true};
 /* =========================================================
    LOGIKA INTI PLANNER (TO-DO, POMODORO, JADWAL, STREAK, CHAT)
    ========================================================= */
+/* ===== LIVE CHAT (semua pengguna) ===== */
+/* LIVE-FILTER-START */
+const BAD_STRONG=['anjing','bangsat','bajingan','kontol','memek','ngentot','jancok','jancuk','brengsek','keparat','kampret','sialan','goblok','tolol','pelacur','bangke','kunyuk','pukimak','kimak','fuck','shit','bitch','asshole','bastard','pussy'];
+const BAD_WORD=['asu','babi','bego','cuk','tai','taik','anjir','anjrit','pepek','peler','lonte','jablay','perek','entot','ngewe','dungu','bodoh','idiot','sinting','monyet','dick','cunt','kntl','anjg','bgst','gblk','wtf','stfu'];
+const LEET={a:'[a4@]',i:'[i1!|]',e:'[e3]',o:'[o0]',s:'[s5$]',t:'[t7]'};
+const mkRe=w=>[...w].map(c=>(LEET[c]||c)+'+').join('[._*\\-]*');
+const reStrong=new RegExp('('+BAD_STRONG.map(mkRe).join('|')+')','gi');
+const reWord=new RegExp('(^|[^a-z0-9])('+BAD_WORD.map(mkRe).join('|')+')(?![a-z0-9])','gi');
+const clean=s=>String(s).replace(reStrong,m=>'*'.repeat(m.length)).replace(reWord,(m,p,w)=>p+'*'.repeat(w.length));
+/* LIVE-FILTER-END */
+const shortName=n=>Array.from(String(n).trim()).slice(0,3).join('')+'***';
+let liveUnsub=null, privUnsub=null, liveMsgs=[], privMap={}, lastSend=0;
+function startLive(){
+  stopLive();
+  liveUnsub=onSnapshot(query(collection(db,'livechat'),orderBy('ts','desc'),limit(60)),s=>{
+    liveMsgs=s.docs.map(d=>({id:d.id,...d.data()})).reverse();renderLive();
+  },e=>{$('liveBox').innerHTML='<div class="empty">Live chat tidak bisa dimuat ('+esc(e.code||'error')+').</div>'});
+}
+function startPrivate(){
+  if(privUnsub||!isAdmin||!db)return;
+  privUnsub=onSnapshot(query(collection(db,'livechat_private'),orderBy('ts','desc'),limit(100)),s=>{
+    privMap={};s.forEach(d=>{privMap[d.id]=d.data()});renderLive();
+  },()=>{});
+}
+function stopLive(){
+  if(liveUnsub)liveUnsub();if(privUnsub)privUnsub();
+  liveUnsub=privUnsub=null;liveMsgs=[];privMap={};
+  $('liveBox').innerHTML='';$('liveOwner').hidden=true;
+}
+function renderLive(){
+  const box=$('liveBox'),stick=box.scrollTop+box.clientHeight>=box.scrollHeight-40;
+  $('liveOwner').hidden=!isAdmin;
+  box.innerHTML=liveMsgs.length?liveMsgs.map(m=>{
+    const mine=currentUser&&m.uid===currentUser.id,p=privMap[m.id];
+    const who=mine?'Kamu':(isAdmin&&p?esc(p.name):esc(m.short||'???'));
+    const tip=isAdmin&&p?` title="${esc(p.email)}"`:'';
+    const tm=new Date(m.ts||Date.now()).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+    return `<div class="bub ${mine?'me':'them'}"><small${tip}>${who}<em>${tm}</em>${isAdmin?`<button type="button" class="lc-del" data-id="${esc(m.id)}" aria-label="Hapus pesan">🗑</button>`:''}</small>${esc(clean(m.text||''))}</div>`;
+  }).join(''):'<div class="empty">Belum ada pesan. Sapa yang lain!</div>';
+  if(stick)box.scrollTop=1e6;
+}
+$('liveForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!currentUser)return;
+  const raw=$('liveIn').value.trim();if(!raw)return;
+  if(Date.now()-lastSend<1500){toast('Pelan-pelan ya','Tunggu sebentar sebelum kirim lagi.');return}
+  lastSend=Date.now();
+  const text=clean(raw).slice(0,140),ts=Date.now(),ref=doc(collection(db,'livechat')),b=writeBatch(db);
+  b.set(ref,{uid:currentUser.id,short:shortName(currentUser.name),text,ts});
+  b.set(doc(db,'livechat_private',ref.id),{uid:currentUser.id,name:currentUser.name,email:currentUser.email,ts});
+  $('liveIn').value='';
+  try{await b.commit()}catch(err){toast('Pesan gagal terkirim',err.code||'')}
+};
+$('liveBox').onclick=async e=>{
+  const b=e.target.closest('.lc-del');if(!b||!isAdmin)return;
+  if(!confirm('Hapus pesan ini?'))return;
+  const w=writeBatch(db);w.delete(doc(db,'livechat',b.dataset.id));w.delete(doc(db,'livechat_private',b.dataset.id));
+  try{await w.commit()}catch(err){toast('Gagal menghapus',err.code||'')}
+};
+$('liveClear').onclick=async()=>{
+  if(!isAdmin||!confirm('Hapus SEMUA pesan live chat?'))return;
+  try{
+    for(;;){
+      const s=await getDocs(query(collection(db,'livechat'),limit(200)));
+      if(s.empty)break;
+      const w=writeBatch(db);s.forEach(d=>{w.delete(d.ref);w.delete(doc(db,'livechat_private',d.id))});await w.commit();
+    }
+  }catch(err){toast('Gagal menghapus',err.code||'')}
+};
+
 let refreshAllUI = () => {};
 
 function initPlannerUI(){
@@ -639,17 +723,18 @@ function initPlannerUI(){
   function fmtDate(d){try{return new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})}catch(e){return d}}
   function fmtDT(ts){if(!ts)return 'Sebelumnya';const d=new Date(ts),tm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');return dk(ts)===todayK()?'Hari ini '+tm:d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+tm}
 
+  const taskSort=(a,b)=>(b.star-a.star)||((a.d||'9')>(b.d||'9')?1:(a.d||'9')<(b.d||'9')?-1:0)||(a.s||'').localeCompare(b.s||'');
   function renderTasks(){
     if(!S) return;
-    const list=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.done-b.done)||(b.star-a.star)||((a.d||'9')>(b.d||'9')?1:-1));
+    const list=S.tasks.filter(t=>!t.done).sort(taskSort);
     $('taskList').innerHTML=list.length?list.map(t=>`<li class="task${t.done?' done':''}" data-id="${t.id}">
       <button class="chk" data-a="chk" aria-label="Tandai selesai: ${esc(t.t)}" aria-pressed="${t.done}">${t.done?'✓':''}</button>
-      <span class="t">${esc(t.t)}</span>${t.d?`<span class="dl">${fmtDate(t.d)}</span>`:''}
+      <span class="t">${esc(t.t)}</span>${t.s?`<span class="dl">⏰ ${t.s}–${t.e}</span>`:''}${t.d?`<span class="dl">${fmtDate(t.d)}</span>`:''}
       <button class="star${t.star?' on':''}" data-a="star" aria-label="Prioritas" aria-pressed="${t.star}">${t.star?'★':'☆'}</button>
-      <button class="del" data-a="del" aria-label="Hapus">×</button></li>`).join(''):`<li class="empty">${S.tasks.length?'Semua tugas beres! 🎉':'Belum ada tugas. Tulis semuanya dulu!'}</li>`;
+      <button class="del" data-a="del" aria-label="Hapus">×</button></li>`).join(''):`<li class="empty">${S.tasks.length?'Semua tugas beres! 🎉':'Belum ada tugas. Isi Jadwal Belajar dulu, tugas hari ini muncul otomatis di sini.'}</li>`;
     const left=S.tasks.filter(t=>!t.done).length;
     $('todoCount').textContent=left+' tersisa';
-    renderTarget();renderDone();
+    renderTarget();renderDone();renderFocusSel();renderSched();
   }
 
   $('addForm').onsubmit=e=>{
@@ -666,10 +751,10 @@ function initPlannerUI(){
     const li=b.closest('li');if(!li)return;
     const id=+li.dataset.id;const t=S.tasks.find(x=>x.id===id);if(!t)return;
     if(b.dataset.a==='star')t.star=!t.star;
-    if(b.dataset.a==='del')S.tasks=S.tasks.filter(x=>x.id!==id);
+    if(b.dataset.a==='del'){if(t.sb)(S.skip=S.skip||[]).push(t.sb+'|'+t.sd);S.tasks=S.tasks.filter(x=>x.id!==id)}
     if(b.dataset.a==='chk'){
       t.done=!t.done;
-      if(t.done){t.doneAt=Date.now();S.doneToday++;ting();confetti();activity();friendReply()}
+      if(t.done){t.doneAt=Date.now();S.doneToday++;ting();confetti();activity();friendReply();taskFinished(t)}
       else{if(t.doneAt&&dk(t.doneAt)===todayK())S.doneToday=Math.max(0,S.doneToday-1);delete t.doneAt}
     }
     saveAccountData();renderTasks();
@@ -699,7 +784,8 @@ function initPlannerUI(){
   const fmtH=m=>m>=60?Math.floor(m/60)+' jam'+(m%60?' '+m%60+' mnt':''):m+' mnt';
   const blocksOf=d=>S.sched.filter(b=>b.d===d).sort((a,b)=>a.s>b.s?1:a.s<b.s?-1:0);
   const studyMin=d=>blocksOf(d).filter(b=>b.t==='study').reduce((a,b)=>a+Math.max(0,toMin(b.e)-toMin(b.s)),0);
-  const blkHTML=(b,sm)=>`<div class="blk ${b.t}${sm?' sm':''}" data-id="${b.id}"><span class="tm">${b.s}–${b.e}</span><span class="nm">${esc(b.n)}</span><button type="button" class="del" aria-label="Hapus jadwal ${esc(b.n)}">×</button></div>`;
+  const schedDone=b=>b.t==='study'&&b.d===dIdx()&&S.tasks.some(t=>t.sb===b.id&&t.sd===todayK()&&t.done);
+  const blkHTML=(b,sm)=>`<div class="blk ${b.t}${sm?' sm':''}" data-id="${b.id}"><span class="tm">${b.s}–${b.e}</span><span class="nm">${schedDone(b)?'✅ ':''}${esc(b.n)}</span><button type="button" class="del" aria-label="Hapus jadwal ${esc(b.n)}">×</button></div>`;
   function setChecks(arr){document.querySelectorAll('#dChk input').forEach(i=>i.checked=arr.includes(+i.value))}
   $('dChk').innerHTML=DN.map((n,i)=>`<label><input type="checkbox" value="${i}">${n}</label>`).join('')+'<button type="button" class="ghost q" data-q="wd">Sen–Jum</button><button type="button" class="ghost q" data-q="all">Setiap hari</button>';
   $('dChk').onclick=e=>{const q=e.target.dataset&&e.target.dataset.q;if(q==='wd')setChecks([0,1,2,3,4]);if(q==='all')setChecks([0,1,2,3,4,5,6])};
@@ -723,7 +809,7 @@ function initPlannerUI(){
   $('dayTabs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;selDay=+b.dataset.d;setChecks([selDay]);renderSched()};
   $('schedList').onclick=e=>{
     const del=e.target.closest('button.del');
-    if(del){S.sched=S.sched.filter(x=>x.id!==+del.closest('.blk').dataset.id);saveAccountData();renderSched();return}
+    if(del){S.sched=S.sched.filter(x=>x.id!==+del.closest('.blk').dataset.id);syncSchedTasks();saveAccountData();renderSched();renderTasks();return}
     const ch=e.target.closest('.ch');if(ch){selDay=+ch.dataset.d;setChecks([selDay]);setView('day')}
   };
   $('schedForm').onsubmit=e=>{
@@ -733,10 +819,27 @@ function initPlannerUI(){
     if(!st||!en||en<=st){err.textContent='Jam selesai harus setelah jam mulai.';return}
     if(!days.length){err.textContent='Pilih minimal satu hari.';return}
     err.textContent='';days.forEach(d=>S.sched.push({id:++uid,d,s:st,e:en,t:$('sType').value,n:nm}));
-    $('sName').value='';saveAccountData();renderSched();
+    $('sName').value='';syncSchedTasks();saveAccountData();renderSched();renderTasks();
     if(sv==='day'&&!days.includes(selDay))toast('Jadwal ditambahkan','Tersimpan di '+days.map(d=>DF[d]).join(', ')+'.');
   };
   setChecks([selDay]);
+
+  /* Sambungan Jadwal -> To-Do: blok belajar hari ini otomatis jadi tugas */
+  function syncSchedTasks(){
+    if(!S) return false;
+    const t=todayK(),di=dIdx();let ch=false;
+    const alive=new Set(S.sched.map(b=>b.id)),before=S.tasks.length;
+    S.tasks=S.tasks.filter(x=>!(x.sb&&!x.done&&!alive.has(x.sb)));
+    if(S.tasks.length!==before)ch=true;
+    const old=S.skip||[],skip=old.filter(k=>k.slice(-10)===t);
+    if(skip.length!==old.length){S.skip=skip;ch=true}
+    S.sched.filter(b=>b.d===di&&b.t==='study').forEach(b=>{
+      if(S.tasks.some(x=>x.sb===b.id&&x.sd===t)||skip.includes(b.id+'|'+t))return;
+      S.tasks.push({id:++uid,t:b.n,d:t,star:false,done:false,sb:b.id,sd:t,s:b.s,e:b.e});ch=true;
+    });
+    if(ch)saveAccountData();
+    return ch;
+  }
 
   /* Streak */
   function fixStreak(){
@@ -799,7 +902,7 @@ function initPlannerUI(){
   $('remTime').onchange=e=>{S.rem.time=e.target.value||'19:00';S.rem.last='';saveAccountData()};
   function checkTick(){
     if(!S) return;
-    if(S.day!==new Date().toDateString()){S.day=new Date().toDateString();S.sessions=0;S.doneToday=0;saveAccountData();renderTasks();renderStreak();drawP()}
+    if(S.day!==new Date().toDateString()){S.day=new Date().toDateString();S.sessions=0;S.doneToday=0;syncSchedTasks();saveAccountData();renderTasks();renderSched();renderStreak();drawP()}
     if(S.rem.on){const n=new Date(),cur=n.getHours()*60+n.getMinutes(),p=S.rem.time.split(':').map(Number),tg=p[0]*60+p[1];
       if(cur>=tg&&cur-tg<30&&S.rem.last!==todayK()){S.rem.last=todayK();saveAccountData();notify('🔔 Waktunya belajar! 📚',summary(),'bell')}}
   }
@@ -808,12 +911,39 @@ function initPlannerUI(){
 
   /* Timer Pomodoro & Flowtime */
   let tech='pomo',mode='focus',run=false,timer=null,endAt=0,startAt=0,left=0,total=0,elapsed=0,lastIdx=0;
+  let focusId=null,focusManual=false;
   const C=2*Math.PI*44,fg=$('fg');fg.style.strokeDasharray=C;
   const mins=()=>({f:Math.max(1,+$('fMin').value||25),r:Math.max(1,+$('rMin').value||5)});
   const flowBreak=sec=>{const m=sec/60;return m<=25?5:m<=50?8:m<=90?10:15};
   const flowIdx=sec=>{const m=sec/60;return m<=25?0:m<=50?1:m<=90?2:3};
   const pad=n=>String(n).padStart(2,'0');
   const isFlowWork=()=>tech==='flow'&&mode==='focus';
+  const pendById=id=>S&&id!==null?S.tasks.find(x=>x.id===id&&!x.done):null;
+  function pickCurrent(){
+    const t=todayK(),n=new Date(),cur=n.getHours()*60+n.getMinutes();
+    const c=S.tasks.filter(x=>!x.done&&x.sb&&x.sd===t).sort((a,b)=>a.s.localeCompare(b.s));
+    const f=c.find(x=>toMin(x.s)<=cur&&cur<toMin(x.e))||c.find(x=>toMin(x.s)>cur)||c[0];
+    return f?f.id:null;
+  }
+  function renderFocusSel(){
+    if(!S)return;
+    if(focusId!==null&&!pendById(focusId)){focusId=null;focusManual=false}
+    if(focusId===null&&!focusManual)focusId=pickCurrent();
+    const pend=S.tasks.filter(t=>!t.done).sort(taskSort);
+    $('focusTask').innerHTML='<option value="">Tanpa tugas tertentu</option>'+pend.map(t=>`<option value="${t.id}"${t.id===focusId?' selected':''}>${t.s?esc(t.s)+' · ':''}${esc(t.t)}</option>`).join('');
+    const ft=pendById(focusId);
+    $('focusHint').textContent=ft?(ft.s?'Jadwal '+ft.s+'–'+ft.e+'. ':'')+'Centang tugas ini sebelum waktu habis, timer langsung pindah ke istirahat.':'Pilih tugas agar timer nyambung dengan To-Do List.';
+  }
+  /* Tugas selesai lebih cepat -> timer langsung istirahat */
+  function taskFinished(t){
+    if(!run||mode!=='focus')return;
+    if(focusId!==null&&focusId!==t.id)return;
+    if(tech==='flow'){endFlow();return}
+    const w=total-left;stopT();
+    if(w>=300){S.sessions++;saveAccountData();activity()}
+    notify('✅ Tugas selesai lebih cepat! 🎉','Langsung istirahat '+mins().r+' menit. Waktu fokus tidak perlu dihabiskan.','none');
+    setMode('rest');startT();drawP();
+  }
   function drawP(){
     if(!S) return;
     const sec=isFlowWork()?elapsed:left,clk=pad(Math.floor(sec/60))+':'+pad(sec%60);
@@ -837,6 +967,7 @@ function initPlannerUI(){
     mode=m;
     if(isFlowWork()){elapsed=0;total=0;left=0}
     else{total=(m==='focus'?mins().f:(restMin||mins().r))*60;left=total}
+    if(m==='focus')renderFocusSel();
     drawP();
   }
   function startT(){run=true;clearInterval(timer);if(isFlowWork())startAt=Date.now()-elapsed*1000;else endAt=Date.now()+left*1000;timer=setInterval(tick,500)}
@@ -863,6 +994,7 @@ function initPlannerUI(){
     setMode('rest',b);startT();drawP();
   }
   $('pStart').onclick=()=>{
+    if(mode==='focus'&&!run&&!focusManual){focusId=null;renderFocusSel()}
     if(isFlowWork()){if(run)endFlow();else{ting();startT()}}
     else if(run)stopT();else{ting();startT()}
     drawP();
@@ -872,12 +1004,13 @@ function initPlannerUI(){
   $('pTestBuzz').onclick=()=>{playBuzzerTettt();toast('⏰ Tes Bunyi "Tettt"','Bunyi ini akan berdering otomatis saat waktu fokus/istirahat habis.')};
   function setTech(t){stopT();tech=t;S.tech=t;saveAccountData();setMode('focus')}
   $('tPomo').onclick=()=>setTech('pomo');$('tFlow').onclick=()=>setTech('flow');
+  $('focusTask').onchange=e=>{focusId=e.target.value?+e.target.value:null;focusManual=true;renderFocusSel()};
   ['fMin','rMin'].forEach(i=>$(i).onchange=()=>{if(!run)setMode(mode)});
 
   /* Pengingat Teman */
   function renderChat(){
     if(!S) return;
-    $('chat').innerHTML=S.chat.map(m=>`<div class="bub ${m.w}"><small>${m.w==='them'?'Dito':'Kamu'}</small>${esc(m.t)}</div>`).join('');
+    $('chat').innerHTML=S.chat.map(m=>`<div class="bub ${m.w}"><small>${m.w==='them'?'Admin':'Kamu'}</small>${esc(m.t)}</div>`).join('');
     $('chat').scrollTop=1e6;
   }
   function friendReply(){
@@ -910,13 +1043,14 @@ function initPlannerUI(){
   $('quick').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)};
   $('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim();$('chatIn').value='';send(v)};
 
-  rerender = () => {renderTasks();renderSched();renderChat();renderStreak();drawP();$('remOn').checked=S.rem.on;$('remTime').value=S.rem.time};
+  rerender = () => {syncSchedTasks();renderTasks();renderSched();renderChat();renderStreak();drawP();$('remOn').checked=S.rem.on;$('remTime').value=S.rem.time};
 
   refreshAllUI = () => {
     tech = S.tech === 'flow' ? 'flow' : 'pomo';
     selDay = dIdx();
     setChecks([selDay]);
     fixStreak();
+    syncSchedTasks();
     renderTasks();
     renderSched();
     renderChat();
